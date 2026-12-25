@@ -134,6 +134,11 @@ check_args(<<"not_one_of">> = Rule, Values, _Context) ->
         true -> ok;
         false -> schema_error(Rule, <<"takes one or more strings, numbers or booleans">>)
     end;
+check_args(<<"like">> = Rule, [Pattern | _], _Context) when is_binary(Pattern) ->
+    case re:compile(Pattern, [unicode]) of
+        {ok, _} -> ok;
+        {error, _} -> schema_error(Rule, <<"got an invalid pattern">>)
+    end;
 check_args(<<"max_decimals">> = Rule, Args, _Context) ->
     case Args of
         [Decimals | _] -> non_negative_integer_arg(Rule, Decimals);
